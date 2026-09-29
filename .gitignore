@@ -1,0 +1,14 @@
+.DS_Store
+.codegraph
+.specstory/
+.vscode/
+dev/
+dist/
+node_modules/
+promo/
+research/
+PROGRESS.md
+*.log
+.env
+.env.*
+!.env.example

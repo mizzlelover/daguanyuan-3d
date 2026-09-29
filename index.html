@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>大观园</title>
+<meta name="description" content="《红楼梦》大观园三维游园：二十处景致，按回目索引故事情节与诗词。">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./src/ui/style.css">
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="大观园三维场景：拖动环顾，滚轮缩放，单击景点看故事"></canvas>
+
+<div id="load" role="status">
+  <div class="seal">
+    <svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">
+      <circle cx="60" cy="60" r="46" fill="none" stroke="#d8d0c4" stroke-width="2"/>
+      <circle id="loadRing" cx="60" cy="60" r="46" pathLength="1" fill="none" stroke="#a8322b" stroke-width="3" stroke-dasharray="1" stroke-dashoffset="1" transform="rotate(-90 60 60)"/>
+    </svg>
+    <div class="glyph">园</div>
+  </div>
+  <p class="hint">衔山抱水建来精，多少工夫筑始成</p>
+  <p class="step" id="loadStep">&nbsp;</p>
+  <p class="err hidden" id="loadErr"></p>
+</div>
+
+<div id="ui" class="hidden">
+  <header id="title">
+    <h1>大观园<span class="seal-mini">红楼</span></h1>
+    <p>曹雪芹〔清〕《红楼梦》· 三维游园</p>
+  </header>
+
+  <section id="map" aria-label="园图">
+    <header><span>园图</span><button type="button" id="mapToggle" class="x" aria-label="收起园图">－</button></header>
+    <div id="mapBody"></div>
+  </section>
+
+  <div id="labels" aria-hidden="false"></div>
+
+  <aside id="card" class="hidden" aria-live="polite">
+    <button type="button" class="x close" aria-label="收起">×</button>
+    <div id="cardBody"></div>
+  </aside>
+
+  <div id="caption" class="hidden" aria-live="polite">
+    <div class="paper">
+      <button type="button" class="x" id="capClose" aria-label="关闭字幕">×</button>
+      <div class="meta"><span id="capNo"></span><span id="capTitle"></span></div>
+      <div class="orig" id="capOrig"></div>
+      <div class="gloss" id="capGloss"></div>
+    </div>
+  </div>
+
+  <div id="bottom">
+    <div id="sceneNote">
+      <div id="noteNo"></div>
+      <h2 id="noteName"></h2>
+      <p id="noteText"></p>
+    </div>
+    <div id="dock">
+      <nav id="sites" aria-label="景点"></nav>
+      <div id="bar">
+        <div id="tourCtl" class="hidden">
+          <button type="button" id="tPrev" class="icon" title="上一幕 (←)" aria-label="上一幕"><svg viewBox="0 0 24 24"><path d="M6 5v14M18 5 9 12l9 7Z"/></svg></button>
+          <button type="button" id="tPlay" class="icon play" title="暂停 / 继续 (空格)" aria-label="暂停"><svg class="i-pause" viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg><svg class="i-play" viewBox="0 0 24 24"><path d="M8.5 5.5v13l10-6.5Z"/></svg></button>
+          <button type="button" id="tNext" class="icon" title="下一幕 (→)" aria-label="下一幕"><svg viewBox="0 0 24 24"><path d="M18 5v14M6 5l9 7-9 7Z"/></svg></button>
+          <span id="tPos" aria-live="polite"></span>
+          <button type="button" id="tExit" title="退出导览 (Esc)">退出</button>
+        </div>
+        <div class="tools">
+          <button type="button" id="btnIndex" title="目录 (T)">目录</button>
+          <button type="button" id="btnSeason" title="时令">春 · 昼</button>
+          <button type="button" id="btnMode" title="漫步 / 俯瞰 (G)">漫步</button>
+          <button type="button" id="btnMore" class="icon" aria-label="更多" title="更多"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg></button>
+          <button type="button" id="btnTour" class="primary" title="随第十七回贾政游园路线入园 (Enter)">贾政游园<svg viewBox="0 0 24 24"><path d="M4 12h15m-5-5 5 5-5 5"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="sitesPanel" class="pop hidden" aria-label="诸景">
+    <div id="sitesGrid"></div>
+  </section>
+
+  <section id="seasonPanel" class="pop hidden" aria-label="时令">
+    <div class="opt"><span>季节</span><div class="seg" data-opt="season"><button data-v="spring">春</button><button data-v="summer">夏</button><button data-v="autumn">秋</button><button data-v="winter">冬</button></div></div>
+    <div class="opt"><span>时辰</span><div class="seg" data-opt="time"><button data-v="day">昼</button><button data-v="dusk">昏</button><button data-v="night">夜</button></div></div>
+    <div class="opt"><span>天气</span><div class="seg" data-opt="weather"><button data-v="">晴</button><button data-v="rain">雨</button><button data-v="moon">月</button></div></div>
+  </section>
+
+  <section id="morePanel" class="pop hidden" aria-label="更多">
+    <div class="opt"><span>画质</span><div class="seg" data-opt="quality"><button data-v="high">高画质</button><button data-v="lite">轻量</button></div></div>
+    <div class="opt"><span>标签</span><div class="seg" data-opt="labels"><button data-v="on">显示</button><button data-v="off">隐藏</button></div></div>
+    <div class="opt"><span>朗读</span><div class="seg" data-opt="voice"><button data-v="on">开</button><button data-v="off">关</button></div></div>
+    <div class="acts">
+      <button type="button" id="actReset">回到全园</button>
+      <button type="button" id="actShot">保存画面</button>
+      <button type="button" id="actHide">隐藏界面</button>
+      <button type="button" id="actHelp">操作说明</button>
+    </div>
+  </section>
+
+  <section id="indexPanel" class="sheet hidden" aria-label="目录">
+    <header>
+      <h2>目录</h2>
+      <div class="tabs" role="tablist">
+        <button data-tab="sites" class="on">景点</button><button data-tab="hui">回目</button><button data-tab="poems">诗词</button><button data-tab="people">人物</button>
+      </div>
+      <input id="search" type="search" placeholder="检索：人名、诗句、回目…" aria-label="检索">
+      <button type="button" class="x" aria-label="关闭">×</button>
+    </header>
+    <div id="indexList"></div>
+  </section>
+
+  <section id="poemView" class="hidden" role="dialog" aria-label="诗笺">
+    <div class="sheetPaper">
+      <button type="button" class="x" aria-label="关闭">×</button>
+      <div class="vert" id="poemBody"></div>
+      <div class="poemFoot" id="poemFoot"></div>
+    </div>
+  </section>
+
+  <section id="helpPanel" class="sheet hidden" aria-label="操作说明">
+    <header><h2>操作说明</h2><button type="button" class="x" aria-label="关闭">×</button></header>
+    <div class="help">
+      <h3>游园</h3>
+      <p>底部是园中八处主要景致，点一处即飞过去；点「诸景」展开全部二十处；右上园图亦可点选。单击园中楼阁或名签，右侧展开此处的原文描写、情节与诗词。情节后的「入此景」会把园子切到当时的季节与时辰：葬花在暮春，海棠社在秋，芦雪庵在雪天，凹晶馆联句在中秋夜。</p>
+      <p>「贾政游园」沿第十七回贾政、宝玉试才题对额的路线，一幕一幕走过全园，字幕为原文与白话，可朗读。</p>
+      <table>
+        <tr><th>鼠标</th><td>左键拖动环顾 · 右键或 Shift+拖动平移 · 滚轮远近 · 单击景点看故事 · 双击某处飞过去</td></tr>
+        <tr><th>键盘</th><td>W A S D 移动 · Q E 转向 · R F 远近 · Shift 加速 · G 漫步/俯瞰 · 1–8 八处主要景点</td></tr>
+        <tr><th>触屏</th><td>单指拖动环顾 · 双指缩放与平移 · 轻点景点 · 双击飞过去</td></tr>
+        <tr><th>通用</th><td>Enter 贾政游园 · 空格 暂停 · ← → 上一幕/下一幕 · T 目录 · H 隐藏界面 · Esc 关闭</td></tr>
+      </table>
+      <h3>漫步</h3>
+      <p>点「漫步」落到地面，以一人眼高行走：拖动环顾，W A S D 行走，双击某处走过去。再点「俯瞰」回到空中。</p>
+      <h3>关于</h3>
+      <p class="fine">园林布局依第十七回游园路线与贾珍所述水系，参照北京大观园复建格局推定，与原著个别描写难以尽合。原文依程乙本，诗词个别字从通行本并已注明。建筑、山石、花木均为程序生成；地面、山石、灰塑贴图来自 Poly Haven（CC0）。</p>
+      <h3>关注作者「谁是专家」</h3>
+      <nav class="creator-links" aria-label="关注谁是专家">
+        <a href="https://www.xiaohongshu.com/user/profile/9945310245" target="_blank" rel="noreferrer">小红书：谁是专家</a>
+        <a href="https://x.com/dboy_yi2025" target="_blank" rel="noreferrer">X：@dboy_yi2025</a>
+      </nav>
+      <p>微信公众号请在微信中搜索「谁是专家」，也可扫描下方二维码。</p>
+      <a class="creator-qr" href="./social/wechat-qr.png" target="_blank" rel="noreferrer" aria-label="打开微信公众号「谁是专家」二维码原图">
+        <img src="./social/wechat-qr.png" alt="微信搜一搜关注微信公众号「谁是专家」" width="1710" height="624" loading="lazy" decoding="async">
+      </a>
+    </div>
+  </section>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+</div>
+<button id="btnShowUI" type="button" class="hidden" title="显示界面 (H)">显示界面</button>
+
+<noscript><p class="noscript">此页面需要启用 JavaScript。</p></noscript>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
