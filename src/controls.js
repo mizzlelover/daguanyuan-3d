@@ -19,6 +19,7 @@ export class Controls {
     this.tween = null;
     this.onClick = null; this.onDblClick = null; this.onUser = null;
     this.enabled = true;
+    this.baseFov = camera.fov;
     this._bind();
     this.apply();
   }
@@ -71,7 +72,7 @@ export class Controls {
     d.addEventListener('pointerup', up);
     d.addEventListener('pointercancel', up);
     d.addEventListener('wheel', (e) => {
-      if (!this.enabled) return;
+      if (!this.enabled || this.mode === 'room') return;
       e.preventDefault();
       this.cancelTween();
       const k = Math.pow(1.0015, e.deltaY * (e.deltaMode === 1 ? 30 : 1));
@@ -100,6 +101,7 @@ export class Controls {
     }
   }
   pan(dx, dy) {
+    if (this.mode === 'room') return;
     if (this.mode !== 'orbit') { this.walk(-dy * 0.03, dx * 0.03); return; }
     const s = this.r * 0.0016;
     const c = Math.cos(this.theta), sn = Math.sin(this.theta);
@@ -117,7 +119,7 @@ export class Controls {
   }
 
   setMode(mode, instant = false) {
-    if (mode === this.mode) return;
+    if (mode === this.mode || this.mode === 'room') return;
     const c = this.cam;
     if (mode === 'walk') {
       // 从当前视线落到地面
@@ -135,6 +137,39 @@ export class Controls {
       this.mode = 'orbit';
       if (!instant) this.flyCam(c.position.clone(), c.quaternion.clone(), 1.4);
     }
+  }
+
+  // 入室：镜头落到门槛内，保留来路，出门时归还
+  enterRoom(room, dur = 0.9) {
+    if (!room || this.mode === 'room') return false;
+    const c = this.cam, fromPos = c.position.clone(), fromQuat = c.quaternion.clone();
+    this.roomPrev = {
+      mode: this.mode, target: this.target.clone(), r: this.r, theta: this.theta, phi: this.phi,
+      walkPos: this.walkPos.clone(), yaw: this.yaw, pitch: this.pitch,
+    };
+    this.mode = 'room'; this.room = room;
+    this.tween = null; this.vel = { theta: 0, phi: 0, r: 0, x: 0, z: 0 };
+    this.yaw = room.yaw; this.pitch = Math.min(room.pitch, -0.08);
+    c.fov = 74; c.updateProjectionMatrix();
+    this.apply(0);
+    this.flyCam(fromPos, fromQuat, dur);
+    return true;
+  }
+  exitRoom(dur = 0.9) {
+    if (this.mode !== 'room') return;
+    const c = this.cam, fromPos = c.position.clone(), fromQuat = c.quaternion.clone();
+    const p = this.roomPrev; this.roomPrev = null; this.room = null;
+    c.fov = this.baseFov; c.updateProjectionMatrix();
+    if (p?.mode === 'walk') {
+      this.mode = 'walk'; this.walkPos.copy(p.walkPos); this.yaw = p.yaw; this.pitch = p.pitch;
+    } else if (p) {
+      this.mode = 'orbit';
+      this.target.copy(p.target); this.r = p.r; this.theta = p.theta; this.phi = p.phi;
+    } else {
+      this.mode = 'orbit'; this.target.copy(this.walkPos).setY(1.5); this.r = 40; this.phi = 1.05;
+    }
+    this.apply(0);
+    this.flyCam(fromPos, fromQuat, dur);
   }
 
   // 飞向景点：view = [方位角°, 俯角°, 距离]
@@ -202,7 +237,7 @@ export class Controls {
       this.target.x = clamp(this.target.x, -170, 170); this.target.z = clamp(this.target.z, -200, 220);
       const gy = ground(this.target.x, this.target.z);
       this.target.y += (gy + 1.5 - this.target.y) * Math.min(1, dt * 4);
-    } else {
+    } else if (this.mode === 'walk') {
       const sp = 3.2 * fast * dt;
       const fx = (k.has('w') || k.has('arrowup') ? 1 : 0) - (k.has('s') || k.has('arrowdown') ? 1 : 0);
       const sx = (k.has('d') ? 1 : 0) - (k.has('a') ? 1 : 0);
@@ -215,7 +250,10 @@ export class Controls {
 
   apply(dt = 0) {
     const c = this.cam;
-    if (this.mode === 'orbit') {
+    if (this.mode === 'room' && this.room) {
+      c.position.set(this.room.pos.x, this.room.pos.y, this.room.pos.z);
+      c.rotation.set(this.pitch, this.yaw, 0, 'YXZ');
+    } else if (this.mode === 'orbit') {
       const p = new THREE.Vector3(
         this.target.x + this.r * Math.sin(this.phi) * Math.sin(this.theta),
         this.target.y + this.r * Math.cos(this.phi),

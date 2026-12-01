@@ -3,11 +3,13 @@ import * as THREE from 'three';
 import { buildTerrain, buildPaths, buildField } from './terrain.js';
 import { makeWater } from './water.js';
 import { buildSites, ANCHORS } from './sites3d.js';
+import { ROOMS, makeRoomLights, updateRoomLights } from './interior.js';
 import { buildRocks } from './rocks.js';
 import { buildPlants, setPlantSeason } from './plants.js';
 import { Atmosphere } from './sky.js';
-import { Weather, buildGlows, weatherFor } from './particles.js';
+import { Weather, buildGlows, buildChimneySmoke, weatherFor } from './particles.js';
 import { GLOWS } from './arch.js';
+import { CHIMNEYS } from './village.js';
 import { MAT, U } from './materials.js';
 import { heightAt, LAND } from './layout.js';
 
@@ -32,17 +34,26 @@ export class World {
     this.field = buildField(); s.add(this.field);
     progress(0.3, '起造楼阁');
     await frame();
-    s.add(buildSites());
+    const sites = buildSites();
+    s.add(sites);
+    this.sites = sites;
+    this.roomLights = makeRoomLights(s);
+    this.rooms = ROOMS;
+    this.activeRoom = null;
     progress(0.55, '点石栽花');
     await frame();
-    s.add(buildRocks());
+    this.rocks = buildRocks();
+    s.add(this.rocks);
     this.plants = buildPlants();
     // 小型植物不进倒影
     const big = new Set([MAT.foliage, MAT.bark, MAT.willow]);
     this.plants.children.forEach((m) => { if (!big.has(m.material)) m.layers.set(1); });
     s.add(this.plants);
+    // 事件取景避障只用建筑、山石与乔木，不含人、水、地面
+    this.occluders = [sites, this.rocks, this.plants];
     this.glows = buildGlows(GLOWS); s.add(this.glows);
     this.weather = new Weather(s);
+    this.smoke = buildChimneySmoke(CHIMNEYS); s.add(this.smoke.group);
     progress(0.7, '引泉入园');
     await frame();
     this.setQuality(this.quality);
@@ -75,7 +86,10 @@ export class World {
     this.atmo.set(season, time, weather, instant);
     setPlantSeason(season);
     this.field.userData.setSeason(season);
-    this.weather.set(weatherFor(season, time, weather));
+    MAT.crop.color.setHex({ spring: 0xb8c96a, summer: 0x7f9f4e, autumn: 0xd0ae58, winter: 0x8a7c62 }[season]);
+    const kind = weatherFor(season, time, weather);
+    this.weather.set(kind);
+    this.smoke.group.visible = kind !== 'rain';
     this.ambience = { season, time, weather };
   }
 
@@ -83,6 +97,8 @@ export class World {
     U.uTime.value = t;
     this.atmo.update(dt, this.cam);
     this.weather.update(this.cam, Math.max(LAND, heightAt(this.cam.position.x, this.cam.position.z)));
+    this.smoke.update(dt, t);
+    updateRoomLights(this.cam.position, this.activeRoom);
   }
 
   // 由屏幕坐标求：命中的景点 id 与地面点

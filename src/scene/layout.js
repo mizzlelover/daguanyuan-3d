@@ -153,6 +153,13 @@ function rawHeight(x, z) {
   return h * (1 - wet) + WATER_DEPTH * wet;
 }
 
+// 园外田野：愈远地势愈缓升，与园内地形无缝衔接
+export function outsideRise(x, z) {
+  if (x > GARDEN.x0 && x < GARDEN.x1 && z > GARDEN.z0 && z < GARDEN.z1) return 0;
+  const d = Math.max(0, Math.max(GARDEN.x0 - x, x - GARDEN.x1, GARDEN.z0 - z, z - GARDEN.z1));
+  return Math.min(d, 60) * 0.02 + noise(x * 0.02, z * 0.02) * 2 * Math.min(1, d / 40);
+}
+
 const padCenterH = PADS.map(([, x, z, , , fixed]) => fixed ?? Math.max(LAND, rawHeight(x, z)));
 export function padHeight(id) {
   const i = PADS.findIndex((p) => p[0] === id);
@@ -168,7 +175,8 @@ export function heightAt(x, z) {
     const w = 1 - smooth(0, 6, d);
     if (w > 0) h = h * (1 - w) + padCenterH[i] * w;
   }
-  return h;
+  const rise = outsideRise(x, z);
+  return rise ? Math.max(h, LAND) + rise : h;
 }
 
 // 景点地面标高（建筑放置用）

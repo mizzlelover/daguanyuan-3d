@@ -6,7 +6,8 @@ const UP = new THREE.Vector3(0, 1, 0);
 const _v = new THREE.Vector3(), _n = new THREE.Vector3(), _m3 = new THREE.Matrix3();
 
 // 这些材质用世界坐标盒式投影重算 UV，贴图不随构件尺寸拉伸
-const WORLD_UV = { plaster: 1 / 3, mud: 1 / 3, temple: 1 / 3, stone: 1 / 2.5, stoneGrey: 1 / 2.5, tiger: 1 / 2.2, paving: 1 / 2.6 };
+const WORLD_UV = { plaster: 1 / 3, mud: 1 / 3, temple: 1 / 3, stone: 1 / 2.5, stoneGrey: 1 / 2.5, tiger: 1 / 2.2, paving: 1 / 2.6,
+  floorWood: 1 / 2.4, floorBrick: 1 / 1.7, paperWall: 1 / 2.4, crop: 1 / 3.2, road: 1 / 5 };
 const NO_SHADOW = new Set(['paving', 'plaque', 'lattice']);
 
 export class Builder {

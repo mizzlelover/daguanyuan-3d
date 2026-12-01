@@ -105,6 +105,38 @@ export function buildGlows(list) {
   return p;
 }
 
+// 村舍炊烟：每根烟囱四缕，升起、扩散、淡去后循环
+export class ChimneySmoke {
+  constructor(list) {
+    this.group = new THREE.Group();
+    this.group.name = 'chimneySmoke';
+    this.puffs = [];
+    for (const [x, y, z] of list) for (let k = 0; k < 4; k++) {
+      const mat = new THREE.SpriteMaterial({ map: sprites.dot, color: 0x76736c, transparent: true, depthWrite: false, opacity: 0 });
+      const s = new THREE.Sprite(mat);
+      s.center.set(0.5, 0.18);
+      s.layers.set(1);
+      this.group.add(s);
+      this.puffs.push({ s, mat, x, y, z, phase: k / 4 + Math.random() * 0.12, sway: Math.random() * 6.28, rate: 0.9 + Math.random() * 0.2 });
+    }
+  }
+  update(dt, t) {
+    for (const p of this.puffs) {
+      const life = (t * 0.1 * p.rate + p.phase) % 1;
+      p.s.position.set(
+        p.x + Math.sin(life * 6.283 + p.sway) * 0.3 + life * life * 1.5 * U.uWind.value,
+        p.y + life * 5.0,
+        p.z + Math.cos(life * 4.1 + p.sway) * 0.26 + life * 0.45,
+      );
+      const sz = 1.0 + life * 2.6;
+      p.s.scale.set(sz * 1.15, sz, 1);
+      p.mat.opacity = 0.68 * Math.min(1, life / 0.1) * (1 - Math.max(0, (life - 0.55) / 0.45));
+    }
+  }
+}
+
+export const buildChimneySmoke = (list) => new ChimneySmoke(list);
+
 // 时令对应的默认天气
 export function weatherFor(season, time, weather) {
   if (weather) return weather === 'moon' ? (season === 'summer' ? 'fireflies' : 'none') : weather;

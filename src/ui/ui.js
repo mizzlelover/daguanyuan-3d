@@ -1,6 +1,7 @@
-// 界面渲染：卡片、目录、诗笺、名签、园图
+// 界面渲染：卡片、目录、诗笺、名签、园图、园事
 import * as THREE from 'three';
 import { SITES } from '../data/sites.js';
+import { PEOPLE } from '../data/people.js';
 import { planSvg, planToSvg } from './plan.js';
 
 export const $ = (s, r = document) => r.querySelector(s);
@@ -47,6 +48,58 @@ export function cardHTML(s) {
   return h.join('');
 }
 
+// ---------- 室内 ----------
+export function roomHTML(r) {
+  if (!r) return '';
+  return `<section class="roombox">
+    <div class="roomhead"><h3>室内 · ${esc(r.name)}</h3><span class="owner">${esc(r.owner)}</span></div>
+    <p class="roombrief">${esc(r.brief)}</p>
+    <ul class="roomdetails">${r.details.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>
+    <blockquote class="orig">${esc(r.quote)}<cite>${hui(r.hui)}</cite></blockquote>
+    <div class="row"><button type="button" class="enter-room">入室细看</button><span class="roomhint">拖动环顾 · Esc 出门</span></div>
+  </section>`;
+}
+
+// ---------- 人物 ----------
+export function personHTML(p, info) {
+  const where = info.hidden ? '深宫 · 省亲夜方见' : `${info.siteName} · ${info.act}${info.walking ? ' · 正往别处去' : ''}`;
+  return `<div class="phead">
+    <span class="pseal" aria-hidden="true">${esc(p.short[0])}</span>
+    <div><h2>${esc(p.name)}<small>${esc(p.title)}</small></h2>
+    <p class="who">${esc(where)}</p></div>
+  </div>
+  <p class="brief">${esc(p.bio)}</p>
+  <h3>心语</h3>
+  <blockquote class="pline">“${esc(p.line)}”</blockquote>
+  <p class="pmeta">居 ${esc(info.homeName)}${info.leaderName ? ` · 随${esc(info.leaderName)}左右` : ''}${info.p.pin ? ' · 簪发' : ''}</p>
+  <div class="row pacts"><button type="button" class="go-person">近前相看</button></div>`;
+}
+
+// ---------- 园事 ----------
+export function eventsHTML(list, ambience) {
+  const names = new Map(PEOPLE.map((p) => [p.id, p.short]));
+  const order = ['spring', 'summer', 'autumn', 'winter'];
+  const out = [];
+  for (const season of order) {
+    const part = list.filter((ev) => ev.season === season).sort((a, b) => a.hui - b.hui);
+    if (!part.length) continue;
+    out.push(`<div class="ev-group">${SEASON_CN[season]} · 园事</div>`);
+    for (const ev of part) {
+      const s = siteById(ev.site);
+      const now = ev.season === ambience.season && ev.time === ambience.time;
+      const cast = ev.cast.map((c) => names.get(c.id) || '').filter(Boolean).join('、');
+      out.push(`<button type="button" class="ev-item${now ? ' now' : ''}" data-event="${ev.id}">
+        <span class="ev-when">${SEASON_CN[ev.season]}<br>${TIME_CN[ev.time]}</span>
+        <span class="ev-main"><b>${esc(ev.title)}${now ? '<em>此刻</em>' : ''}</b>
+          <small>${hui(ev.hui)} · ${esc(s ? s.name : '园中')} · ${esc(cast)}</small>
+          <span>${esc(ev.brief)}</span></span>
+        <span class="ev-go">观演</span>
+      </button>`);
+    }
+  }
+  return out.join('');
+}
+
 // ---------- 诗笺 ----------
 export function poemHTML(p) {
   const body = [`<span class="ttl">${esc(p.title)}</span>`, `<span class="au">${esc(p.author)}</span>`];
@@ -73,7 +126,7 @@ function allStories() {
   SITES.forEach((s) => s.stories.forEach((st, i) => out.push({ s, st, i })));
   return out.sort((a, b) => a.st.hui - b.st.hui || siteIndex(a.s.id) - siteIndex(b.s.id));
 }
-export function indexHTML(tab, q) {
+export function indexHTML(tab, q, roster = null) {
   q = q.trim();
   const match = (...xs) => !q || xs.some((x) => x && String(x).includes(q));
   const out = [];
@@ -97,6 +150,12 @@ export function indexHTML(tab, q) {
       if (!match(p.title, p.author, p.lines.join(''), s.name)) continue;
       const line = q && !p.title.includes(q) ? p.lines.find((l) => l.includes(q)) || p.lines[0] : p.lines[0];
       out.push(item(hui(p.hui), `《${hl(p.title, q)}》`, hl(line, q), `${hl(p.author, q)} · ${esc(s.short)}`, `data-site="${s.id}" data-poem="${i}"`));
+    }
+  } else if (roster) {
+    for (const it of roster) {
+      if (!match(it.name, it.title, it.siteName, it.homeName, it.act, it.p.bio)) continue;
+      out.push(item(it.hidden ? '深宫' : it.siteName, hl(it.name, q), hl(it.title, q),
+        it.hidden ? '省亲夜现身' : hl(it.act, q) + (it.walking ? ' · 行' : ''), `data-person="${it.id}"`));
     }
   } else {
     const people = new Map();

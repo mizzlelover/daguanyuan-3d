@@ -19,12 +19,7 @@ export function buildTerrain() {
   for (let i = 0; i < pos.count; i++) {
     const x = pos.getX(i), z = pos.getZ(i);
     const inside = x > GARDEN.x0 && x < GARDEN.x1 && z > GARDEN.z0 && z < GARDEN.z1;
-    let y = heightAt(x, z);
-    if (!inside) {
-      // 园外：平缓田野，远处缓升
-      const d = Math.max(0, Math.max(GARDEN.x0 - x, x - GARDEN.x1, GARDEN.z0 - z, z - GARDEN.z1));
-      y = Math.max(y, LAND) + Math.min(d, 60) * 0.02 + noise(x * 0.02, z * 0.02) * 2 * Math.min(1, d / 40);
-    }
+    const y = heightAt(x, z);
     pos.setY(i, y);
     uv.setXY(i, x / 6, z / 6);
     const n = noise(x * 0.05, z * 0.05), n2 = noise(x * 0.3 + 7, z * 0.3), n3 = noise(x * 0.012 + 3, z * 0.012);

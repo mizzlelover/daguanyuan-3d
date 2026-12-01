@@ -6,6 +6,7 @@ import { hall, pavilion, corridor, wall, archBridge, flatBridge, paifang, cottag
 import { PLACES, PADS, GARDEN, heightAt, groundAt, waterDist, polylineDist, PATHS, STREAMS, LAKES, LAND } from './layout.js';
 import { plant, grove } from './plants.js';
 import { rock, rockery } from './rocks.js';
+import { buildVillage } from './village.js';
 
 export const ANCHORS = {};
 const BLOCK = []; // 已占地的圆 [x, z, r]
@@ -58,7 +59,7 @@ export function buildSites() {
 
   // 1 正门：五间，桶瓦泥鳅脊，无朱粉涂饰，白石台矶
   site(b, 'zhengmen', 10, ({ P }) => {
-    b.at(0, 0, 4, 0, () => hall(b, { bays: [3.2, 3.4, 4, 3.4, 3.2], depth: 6, base: 0.9, colH: 3.7, front: 'gate', back: 'gate', sides: 'wall', col: 'colDark', roof: { type: 'xuanshan', round: true, H: 2.6 }, over: 1.2 }));
+    b.at(0, 0, 4, 0, () => hall(b, { bays: [3.2, 3.4, 4, 3.4, 3.2], depth: 6, base: 0.9, colH: 3.7, front: 'gate', back: 'gate', sides: 'wall', col: 'colDark', roof: { type: 'xuanshan', round: true, H: 2.6 }, over: 1.2, doorOpen: true, interior: 'zhengmen' }));
     pave(b, 26, 8, 0, 13, 'stone');
     pave(b, 12, 8, 0, -4);
     for (const sx of [-1, 1]) P('pine', sx * 11, -4, 0.8);
@@ -92,7 +93,7 @@ export function buildSites() {
   // 4 潇湘馆：一带粉垣，数楹修舍，千百竿翠竹
   site(b, 'xiaoxiang', 8, ({ G, P, R, W }) => {
     court(b, 14, 12, [{ side: 'e', kind: 'door', plaque: '潇湘馆', w: 2.4 }, { side: 'n', off: -6, kind: 'moon', w: 3 }]);
-    b.at(0, 0, -4.5, 0, () => hall(b, { bays: [2.8, 3.2, 2.8], depth: 5.2, base: 0.45, colH: 3.0, front: 'lattice', back: 'window', sides: 'wall', roof: { type: 'xieshan', round: true, H: 2.1, lift: 0.4 } }));
+    b.at(0, 0, -4.5, 0, () => hall(b, { bays: [2.8, 3.2, 2.8], depth: 5.2, base: 0.45, colH: 3.0, front: 'lattice', back: 'window', sides: 'wall', roof: { type: 'xieshan', round: true, H: 2.1, lift: 0.4 }, doorOpen: true, interior: 'xiaoxiang' }));
     b.at(9, 0, -6.5, -Math.PI / 2, () => hall(b, { bays: [2.6, 2.6], depth: 4, base: 0.35, colH: 2.7, front: 'window', roof: { type: 'xuanshan', round: true, H: 1.6 } }));
     b.at(0, 0, 0, 0, () => corridor(b, [[12.6, 0.5], [5.5, 0.5], [5.5, -1.3]], { w: 1.8, colH: 2.4, y: 0.25 }));
     pave(b, 1.5, 6, 0, 1.5); pave(b, 5.5, 1.5, 2.6, 0.5);
@@ -116,7 +117,7 @@ export function buildSites() {
   // 5 稻香村：黄泥矮墙、稻茎掩护，数楹茅屋，青篱，土井，杏花如喷火蒸霞
   site(b, 'daoxiang', 7, ({ G, P, W }) => {
     court(b, 16, 10.5, [{ side: 's', kind: 'open', w: 2.4 }], { h: 1.5, mat: 'mud', base: null, copingMat: 'thatch' });
-    b.at(0, 0, -4, 0, () => cottage(b, { w: 7.5, d: 4.6, h: 2.6 }));
+    b.at(0, 0, -4, 0, () => cottage(b, { w: 7.5, d: 4.6, h: 2.6, interior: 'daoxiang' }));
     plaque(b, '稻香村', 0, 2.2, -4 + 2.3 + 0.14, 1.9, 0.5);
     b.at(-10, 0, 1.5, Math.PI / 2, () => cottage(b, { w: 5, d: 3.8, h: 2.3 }));
     b.at(10, 0, 1.5, -Math.PI / 2, () => cottage(b, { w: 5, d: 3.8, h: 2.3 }));
@@ -165,7 +166,7 @@ export function buildSites() {
   // 7 蘅芜苑：插天的大玲珑山石遮住房屋，一株花木也无，只见异草
   site(b, 'hengwu', 10, ({ R, G }) => {
     court(b, 16, 13, [{ side: 's', kind: 'door', plaque: '蘅芷清芬', w: 2.6 }], { h: 3.3 });
-    b.at(0, 0, -5.5, 0, () => hall(b, { bays: [3, 3.2, 3.6, 3.2, 3], depth: 6.5, porch: 1.4, base: 0.55, colH: 3.3, roof: { type: 'xieshan', round: true, H: 2.6, lift: 0.45 } }));
+    b.at(0, 0, -5.5, 0, () => hall(b, { bays: [3, 3.2, 3.6, 3.2, 3], depth: 6.5, porch: 1.4, base: 0.55, colH: 3.3, roof: { type: 'xieshan', round: true, H: 2.6, lift: 0.45 }, doorOpen: true, interior: 'hengwu' }));
     R(0, 7.5, 1.7, 'hu', { tall: 2.5, ry: 0.4 });
     R(-2.6, 8.8, 1.1, 'hu', { tall: 1.7 }); R(2.8, 8.2, 1.0, 'hu', { tall: 1.9 });
     for (const [x, z, s] of [[-4.5, 6.5, 0.8], [4.8, 6.2, 0.9], [-1.5, 10.5, 0.7], [1.8, 10.8, 0.6], [-6, 9, 0.7], [6.5, 9.5, 0.6]]) R(x, z, s, 'huang');
@@ -179,7 +180,7 @@ export function buildSites() {
     b.at(0, 0, 24, 0, () => paifang(b, { text: '省亲别墅', w: 11, h: 6.6 }));
     wall(b, [[-20, 15], [20, 15], [20, -29], [-20, -29], [-20, 15]], { h: 3.4, t: 0.5, base: 'stoneGrey', gaps: [{ at: 20, w: 5, kind: 'door' }] });
     pave(b, 39, 43, 0, -7, 'stone');
-    b.at(0, 0, 2, 0, () => hall(b, { bays: [3.6, 4, 4.6, 4, 3.6], depth: 9, base: 1.3, colH: 4.3, col: 'colRed', front: 'lattice', back: 'lattice', roof: { type: 'xieshan', H: 4, lift: 0.7, mat: 'tileGreen' }, over: 1.5, plaque: '顾恩思义', lanterns: true }));
+    b.at(0, 0, 2, 0, () => hall(b, { bays: [3.6, 4, 4.6, 4, 3.6], depth: 9, base: 1.3, colH: 4.3, col: 'colRed', front: 'lattice', back: 'lattice', roof: { type: 'xieshan', H: 4, lift: 0.7, mat: 'tileGreen' }, over: 1.5, plaque: '顾恩思义', lanterns: true, doorOpen: true, interior: 'xingqin' }));
     for (const s of [-1, 1]) b.at(s * 15, 0, 4, -s * Math.PI / 2, () => hall(b, { bays: [3, 3.2, 3], depth: 5, base: 0.6, colH: 3.2, col: 'colRed', roof: { type: 'xieshan', round: true, H: 2.2, lift: 0.45, mat: 'tileGreen' } }));
     b.at(0, 0, -18, 0, () => hall(b, { bays: [3.2, 3.6, 4, 3.6, 3.2], depth: 8, floors: 2, base: 1.0, colH: 3.6, col: 'colRed', roof: { type: 'xieshan', H: 3.4, lift: 0.7, mat: 'tileGreen' }, over: 1.4, plaque: '大观楼', lanterns: true }));
     for (const s of [-1, 1]) b.at(s * 15.2, 0, -18, 0, () => hall(b, { bays: [2.8, 3, 2.8], depth: 6, floors: 2, base: 0.8, colH: 3.2, col: 'colRed', roof: { type: 'xieshan', H: 2.6, lift: 0.6, mat: 'tileGreen' }, plaque: s > 0 ? '缀锦阁' : '含芳阁' }));
@@ -194,7 +195,7 @@ export function buildSites() {
   // 9 怡红院：粉墙环护，绿柳周垂；蕉棠两植；两边超手游廊
   site(b, 'yihong', 10, ({ P, R, G }) => {
     court(b, 18, 14, [{ side: 'w', off: 6, kind: 'moon', w: 3.2 }, { side: 's', kind: 'door', w: 2.4, plaque: '怡红快绿' }]);
-    b.at(0, 0, -6.5, 0, () => hall(b, { bays: [3, 3.2, 3.6, 3.2, 3], depth: 7, porch: 1.5, base: 0.6, colH: 3.4, roof: { type: 'xieshan', H: 2.9, lift: 0.55 }, plaque: '怡红快绿', lanterns: true }));
+    b.at(0, 0, -6.5, 0, () => hall(b, { bays: [3, 3.2, 3.6, 3.2, 3], depth: 7, porch: 1.5, base: 0.6, colH: 3.4, roof: { type: 'xieshan', H: 2.9, lift: 0.55 }, plaque: '怡红快绿', lanterns: true, doorOpen: true, interior: 'yihong' }));
     for (const sx of [-1, 1]) corridor(b, sx > 0 ? [[13.5, -4], [13.5, 11]] : [[-13.5, 11], [-13.5, -4]], { w: 2, y: 0.3, wall: 'plaster' });
     pave(b, 1.6, 12, 0, 6); pave(b, 20, 1.6, 0, 0.5);
     for (const [x, z, s] of [[-6, 5, 1.1], [-7.8, 6.8, 0.9], [-5, 7.4, 1], [-8.4, 4, 0.95], [-6.6, 2.8, 0.85]]) P('banana', x, z, s);
@@ -213,11 +214,11 @@ export function buildSites() {
       plaque(b, '沁芳闸', 0, 2.55, -2.15, 1.9, 0.5);
     });
     grove('peach', 97, -136, 9, 10, 1, (x, z) => waterDist(x, z) > 1.5 && free(x, z, 0.5));
-    grove('peach', 114, -128, 6, 5, 1, (x, z) => waterDist(x, z) > 1.5 && x < 136);
+    grove('peach', 114, -128, 6, 5, 1, (x, z) => waterDist(x, z) > 1.5 && x < 136 && Math.hypot(x - 111, z + 126) > 4.5);
     rock(100.5, -133.5, 0.75, 'huang');
     const [tx, tz] = [92, -124], ty = heightAt(tx, tz);
     const mound = new THREE.SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2);
-    b.add('mud', mound, new THREE.Matrix4().makeScale(1.4, 0.7, 1.4).setPosition(tx, ty - 0.1, tz));
+    b.add('soil', mound, new THREE.Matrix4().makeScale(1.05, 0.55, 1.05).setPosition(tx, ty - 0.1, tz));
     b.box('stone', 0.6, 0.95, 0.16, tx, ty, tz + 1.5);
     for (let i = 0; i < 8; i++) plant('flowers', tx + Math.cos(i) * 2.4, tz + Math.sin(i) * 2.4, 0.8);
     ANCHORS.qinfangzha = { x: 105, y: 9, z: -139, ground: 0.6 };
@@ -238,7 +239,7 @@ export function buildSites() {
   // 12 秋爽斋：三间屋子并不曾隔断；梧桐芭蕉
   site(b, 'qiushuang', 9, ({ P, R }) => {
     court(b, 15, 11, [{ side: 's', kind: 'door', plaque: '秋爽斋', w: 2.6 }]);
-    b.at(0, 0, -4, 0, () => hall(b, { bays: [3.4, 3.8, 3.4], depth: 6, base: 0.5, colH: 3.3, roof: { type: 'xieshan', round: true, H: 2.4, lift: 0.5 }, plaque: '晓翠堂' }));
+    b.at(0, 0, -4, 0, () => hall(b, { bays: [3.4, 3.8, 3.4], depth: 6, base: 0.5, colH: 3.3, roof: { type: 'xieshan', round: true, H: 2.4, lift: 0.5 }, plaque: '晓翠堂', doorOpen: true, interior: 'qiushuang' }));
     pave(b, 1.6, 8, 0, 5);
     for (const [x, z, s] of [[-8, 4, 1], [-9.5, 5.8, 0.9], [-7.2, 6.4, 0.85]]) P('banana', x, z, s);
     P('wutong', 8, 5, 1); P('wutong', 10.5, -8, 0.95);
@@ -251,7 +252,7 @@ export function buildSites() {
     b.box('stone', 14, 2.7, 10, 0, -2.4, 0);
     for (const sx of [-1, 1]) b.box('wood', 14, 0.5, 0.08, 0, 0.3, sx * 4.95);
     for (const sx of [-1, 1]) b.box('wood', 0.08, 0.5, 10, sx * 6.95, 0.3, 0);
-    hall(b, { bays: [3, 3.4, 3], depth: 5.5, base: 0.3, colH: 3.1, front: 'window', back: 'window', sides: 'window', platform: false, roof: { type: 'xieshan', round: true, H: 2.3, lift: 0.5 }, plaque: '藕香榭', lanterns: true });
+    hall(b, { bays: [3, 3.4, 3], depth: 5.5, base: 0.3, colH: 3.1, front: 'window', back: 'window', sides: 'window', platform: false, roof: { type: 'xieshan', round: true, H: 2.3, lift: 0.5 }, plaque: '藕香榭', lanterns: true, doorOpen: true, interior: 'ouxiang' });
     for (let z = -6.5; z > -17; z -= 3) b.box('stoneGrey', 1.6, 2.2, 0.6, 0, -1.9, z);
     corridor(b, [[0, -5], [0, -20]], { w: 2, y: 0.35 });
     G('lotus', 0, 11, 9, 70, 1.2, (x, z) => waterDist(x, z) < -1.5, { minD: 1.1 });
@@ -265,14 +266,14 @@ export function buildSites() {
   // 14 暖香坞 / 蓼风轩
   site(b, 'nuanxiang', 8, ({ P }) => {
     court(b, 11, 9, [{ side: 'e', kind: 'door', plaque: '暖香坞', w: 2.2 }, { side: 'n', off: 4, kind: 'moon', w: 2.8 }]);
-    b.at(0, 0, -3.2, 0, () => hall(b, { bays: [3, 3.2, 3], depth: 5, base: 0.45, colH: 3.0, roof: { type: 'xieshan', round: true, H: 2.0, lift: 0.4 } }));
+    b.at(0, 0, -3.2, 0, () => hall(b, { bays: [3, 3.2, 3], depth: 5, base: 0.45, colH: 3.0, roof: { type: 'xieshan', round: true, H: 2.0, lift: 0.4 }, doorOpen: true, interior: 'nuanxiang' }));
     b.at(-6.8, 0, 3.4, Math.PI / 2, () => hall(b, { bays: [2.6, 2.6], depth: 3.8, base: 0.35, colH: 2.6, front: 'window', roof: { type: 'xuanshan', round: true, H: 1.5 } }));
     P('plum', 4.5, 4.5, 1); P('plum', 7.5, 2.8, 0.9); P('pine', -15, -6, 0.8);
   });
 
   // 15 紫菱洲 · 缀锦楼：蓼花苇叶，翠荇香菱
   site(b, 'zilingzhou', 16, ({ G }) => {
-    b.at(0, 0, -2, 0, () => hall(b, { bays: [3, 3.4, 3], depth: 6, floors: 2, base: 0.6, colH: 3.2, roof: { type: 'xieshan', H: 2.5, lift: 0.55 }, plaque: '缀锦楼' }));
+    b.at(0, 0, -2, 0, () => hall(b, { bays: [3, 3.4, 3], depth: 6, floors: 2, base: 0.6, colH: 3.2, roof: { type: 'xieshan', H: 2.5, lift: 0.55 }, plaque: '缀锦楼', doorOpen: true, interior: 'zilingzhou' }));
     b.box('stone', 12, 0.45, 4.5, 0, 0, 4.2);
     b.box('wood', 12, 0.08, 0.1, 0, 1.2, 6.4); for (let k = -6; k <= 6; k += 1.5) b.box('wood', 0.1, 0.8, 0.1, k, 0.45, 6.4);
     G('liao', 0, 9.5, 7, 34, 1, (x, z) => { const w = waterDist(x, z); return w > -1.5 && w < 1.8; }, { sz: 0.35 });
@@ -284,7 +285,7 @@ export function buildSites() {
   // 16 栊翠庵：十数株红梅，如胭脂一般
   site(b, 'longcui', 9, ({ G, P }) => {
     court(b, 11, 10.5, [{ side: 's', kind: 'door', plaque: '栊翠庵', w: 2.6 }], { mat: 'temple', h: 3.2 });
-    b.at(0, 0, -4, 0, () => hall(b, { bays: [3, 3.6, 3], depth: 6, base: 0.7, colH: 3.4, col: 'colRed', roof: { type: 'xieshan', H: 2.7, lift: 0.6 } }));
+    b.at(0, 0, -4, 0, () => hall(b, { bays: [3, 3.6, 3], depth: 6, base: 0.7, colH: 3.4, col: 'colRed', roof: { type: 'xieshan', H: 2.7, lift: 0.6 }, doorOpen: true, interior: 'longcui' }));
     for (const s of [-1, 1]) b.at(s * 7.4, 0, 3.2, -s * Math.PI / 2, () => hall(b, { bays: [2.4, 2.4], depth: 3.6, base: 0.35, colH: 2.6, front: 'window', roof: { type: 'xuanshan', round: true, H: 1.4 } }));
     b.cyl('ridge', 0.45, 0.8, 0, 0, 3.5, 10, 0.3); b.cyl('ridge', 0.55, 0.12, 0, 0.8, 3.5, 10);
     pave(b, 1.6, 9, 0, 5);
@@ -295,7 +296,7 @@ export function buildSites() {
 
   // 17 芦雪庵：傍山临水，茅檐土壁，槿篱竹牖，四面芦苇掩覆
   site(b, 'luxue', 7, ({ G }) => {
-    b.at(-3.6, 0, -1.8, 0, () => cottage(b, { w: 5.8, d: 4, h: 2.4 }));
+    b.at(-3.6, 0, -1.8, 0, () => cottage(b, { w: 5.8, d: 4, h: 2.4, interior: 'luxue' }));
     b.at(3.4, 0, -1.2, 0, () => cottage(b, { w: 5, d: 3.6, h: 2.3 }));
     plaque(b, '芦雪广', -3.6, 2.1, 0.36, 1.6, 0.45);
     fence(b, [[-7.2, 3.2], [7.2, 3.2]], { h: 0.9 });
@@ -307,7 +308,7 @@ export function buildSites() {
   // 18 凸碧山庄：山之高处
   site(b, 'tubi', 10, ({ G }) => {
     b.box('stone', 14, 0.6, 12, 0, -0.35, 0);
-    hall(b, { bays: [3, 3.6, 3], depth: 6, base: 0.55, front: 'open', back: 'open', sides: 'open', rail: true, colH: 3.2, col: 'colRed', roof: { type: 'xieshan', H: 2.6, lift: 0.65 }, plaque: '凸碧山庄' });
+    hall(b, { bays: [3, 3.6, 3], depth: 6, base: 0.55, front: 'open', back: 'open', sides: 'open', rail: true, colH: 3.2, col: 'colRed', roof: { type: 'xieshan', H: 2.6, lift: 0.65 }, plaque: '凸碧山庄', interior: 'tubi' });
     G('osmanthus', 0, 9, 6, 4, 1, () => true, { sz: 0.3 });
     G('osmanthus', 0, -9, 6, 3, 1, () => true, { sz: 0.3 });
   });
@@ -317,13 +318,13 @@ export function buildSites() {
     b.box('stone', 9, 2.8, 4.5, 0, -2.6, 5.4);
     for (let k = -4.4; k <= 4.4; k += 1.1) b.box('stone', 0.14, 0.7, 0.14, k, 0.18, 7.5);
     b.box('stone', 9, 0.1, 0.16, 0, 0.8, 7.5);
-    hall(b, { bays: [2.8, 3.2, 2.8], depth: 4.6, base: 0.35, colH: 3.0, front: 'open', back: 'window', sides: 'window', rail: true, roof: { type: 'xieshan', round: true, H: 1.9, lift: 0.45 }, plaque: '凹晶溪馆' });
+    hall(b, { bays: [2.8, 3.2, 2.8], depth: 4.6, base: 0.35, colH: 3.0, front: 'open', back: 'window', sides: 'window', rail: true, roof: { type: 'xieshan', round: true, H: 1.9, lift: 0.45 }, plaque: '凹晶溪馆', interior: 'aojing' });
     P('osmanthus', -6, 4, 0.8); P('willow', 6, 8, 0.8);
   });
 
   // 20 红香圃 · 芍药栏
   site(b, 'hongxiang', 8, ({ G, R, P }) => {
-    b.at(0, 0, -3, 0, () => hall(b, { bays: [3, 3.4, 3], depth: 5, base: 0.45, front: 'open', back: 'wall', sides: 'open', rail: true, colH: 3.0, roof: { type: 'xieshan', round: true, H: 2.0, lift: 0.45 }, plaque: '红香圃' }));
+    b.at(0, 0, -3, 0, () => hall(b, { bays: [3, 3.4, 3], depth: 5, base: 0.45, front: 'open', back: 'wall', sides: 'open', rail: true, colH: 3.0, roof: { type: 'xieshan', round: true, H: 2.0, lift: 0.45 }, plaque: '红香圃', interior: 'hongxiang' }));
     b.box('stoneGrey', 12, 0.35, 3.2, 0, 0, 5.2);
     fence(b, [[-6.2, 3.5], [6.2, 3.5], [6.2, 6.9], [-6.2, 6.9], [-6.2, 3.5]], { mat: 'wood', h: 0.75, spacing: 0.6 });
     G('peony', 0, 5.2, 5.6, 60, 1.25, () => true, { sz: 0.27, minD: 0.45 });
@@ -332,6 +333,7 @@ export function buildSites() {
     P('crabapple', -9, 6, 1); P('peach', -9, -7, 0.9);
   });
 
+  buildVillage(b);
   buildPerimeter(b);
   autoBridges(b);
   shoreRocks();

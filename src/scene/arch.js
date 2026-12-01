@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { roof, roofProfile, tube } from './geom.js';
 import { plaqueUV } from './materials.js';
+import { buildRoomInterior } from './interior.js';
 
 export const GLOWS = [];      // 灯笼位置（世界坐标），夜景光晕用
 export const WINDOW_LIGHTS = []; // 预留
@@ -46,6 +47,7 @@ function eaveY(topCol, over, bHalf, H, round, thick = 0.22, gap = 0.34) {
  * o.bays 面阔各间宽；o.depth 进深；o.colH 柱高；o.base 台基高
  * o.roof {type, H, round, lift, mat}；o.front / o.back / o.sides: lattice | window | wall | open | gate
  * o.porch 前廊进深；o.floors 1 或 2；o.plaque 匾额
+ * o.doorOpen 明间开门；o.interior 室内陈设 id（见 data/interiors.js）
  */
 export function hall(b, o) {
   const bays = o.bays || [3, 3.6, 3], W = bays.reduce((s, v) => s + v, 0), D = o.depth || 6;
@@ -85,7 +87,14 @@ export function hall(b, o) {
       const cx = xs[i] + bw / 2, inner = bw - colR * 2;
       const center = Math.abs(i - (bays.length - 1) / 2) < 0.6;
       const k = kind === 'lattice' && !center && bays.length >= 3 ? 'window' : kind;
-      if (k === 'wall') {
+      const openDoor = o.doorOpen && isFront && center;
+      if (openDoor) {
+        // 明间留门洞：两侧门框、上槛、石门槛
+        for (const s of [-1, 1]) b.box('wood', 0.16, hgt - 0.1, 0.24, cx + s * (inner / 2 - 0.08), y0, zz);
+        b.box('wood', inner, 0.18, 0.24, cx, y0 + hgt - 0.18, zz);
+        b.box('stoneGrey', inner, 0.1, 0.42, cx, y0 - 0.02, zz);
+        b.box('stoneGrey', inner, 0.12, 0.22, cx, y0, zz);
+      } else if (k === 'wall') {
         b.box(wallMat, inner, hgt, 0.3, cx, y0, zz);
         b.box('stoneGrey', inner + 0.04, 0.9, 0.34, cx, y0, zz);
       } else if (k === 'lattice' || k === 'window') {
@@ -159,6 +168,7 @@ export function hall(b, o) {
     plaque(b, o.plaque, 0, y0 + colH - beamH - (floors === 2 ? -colH : 0) - 0.72, D / 2 + 0.2 - (floors === 2 ? 0 : porch), Math.min(2.6, mid * 0.72), 0.62);
   }
   if (o.lanterns) for (const x of [xs[0] + 0.1, xs[xs.length - 1] - 0.1]) lantern(b, x, y1 - 0.9, D / 2 + 0.55, 0.9);
+  if (o.interior) buildRoomInterior(b, o.interior, { W, D: D - porch, base, colH, bays, porch, zOff: -porch / 2 });
   return { W, D, top: ey + rf.H, eave: ey };
 }
 
@@ -389,9 +399,22 @@ export function paifang(b, o = {}) {
 export function cottage(b, o = {}) {
   const w = o.w ?? 6, d = o.d ?? 4, h = o.h ?? 2.4, over = 0.7;
   b.box('stoneGrey', w + 0.5, 0.25, d + 0.5, 0, 0, 0);
-  b.box('mud', w, h, d, 0, 0.25, 0);
-  b.box('wood', 1.1, 1.9, 0.1, 0, 0.25, d / 2 + 0.03);
-  for (const sx of [1, -1]) b.box('lattice', 0.9, 0.8, 0.1, sx * w * 0.3, 1.2, d / 2 + 0.03);
+  if (o.interior) {
+    const base = 0.25, t = 0.26, doorW = 1.25;
+    b.box('mud', w, h, t, 0, base, -d / 2 + t / 2);
+    for (const sx of [-1, 1]) b.box('mud', t, h, d, sx * (w / 2 - t / 2), base, 0);
+    const seg = (w - doorW) / 2;
+    for (const sx of [-1, 1]) b.box('mud', seg, h, t, sx * (doorW / 2 + seg / 2), base, d / 2 - t / 2);
+    b.box('mud', doorW, h - 1.95, t, 0, base + 1.95, d / 2 - t / 2);
+    b.box('wood', doorW + 0.16, 0.1, 0.14, 0, base + 1.92, d / 2 + 0.05);
+    for (const sx of [-1, 1]) b.box('wood', 0.08, 1.95, 0.14, sx * doorW / 2, base, d / 2 + 0.05);
+    for (const sx of [1, -1]) b.box('lattice', 0.9, 0.8, 0.1, sx * w * 0.3, base + 1.0, d / 2 + 0.02);
+    buildRoomInterior(b, o.interior, { W: w - 0.12, D: d - 0.12, base, colH: h - 0.12 });
+  } else {
+    b.box('mud', w, h, d, 0, 0.25, 0);
+    b.box('wood', 1.1, 1.9, 0.1, 0, 0.25, d / 2 + 0.03);
+    for (const sx of [1, -1]) b.box('lattice', 0.9, 0.8, 0.1, sx * w * 0.3, 1.2, d / 2 + 0.03);
+  }
   const H = d * 0.5;
   const ey = eaveY(0.25 + h, over, d / 2 + over, H, true, 0.35, 0.02);
   b.at(0, ey, 0, 0, () => roof(b, { type: 'xuanshan', a: w / 2 + 0.6, b: d / 2 + over, H, round: true, lift: 0, mat: 'thatch', thick: 0.35, wallX: w / 2, wallZ: d / 2, wallY0: 0.25 - ey + 0.1, gableMat: 'mud', ridgeMat: 'thatch', eaveMat: 'thatch', underMat: 'wood' }));

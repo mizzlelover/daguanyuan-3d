@@ -198,6 +198,72 @@ export const sprites = {
   }), { repeat: false }),
 };
 
+// ---------- 室内饰面：木地板、壁纸、地毯、挂画、田垄 ----------
+const floorTex = canvasTex(canvas(256, 256, (g, w, h) => {
+  g.fillStyle = '#7d5638'; g.fillRect(0, 0, w, h);
+  for (let row = 0; row < 8; row++) {
+    const y = row * 32, off = (row % 2) * 64;
+    g.fillStyle = `rgb(${104 + (row % 3) * 9},${70 + (row % 2) * 7},${45 + (row % 4) * 4})`;
+    g.fillRect(0, y + 1, w, 30);
+    g.strokeStyle = '#4d311f88'; g.lineWidth = 1;
+    for (let x = -off; x < w; x += 128) { g.beginPath(); g.moveTo(x + 64, y); g.lineTo(x + 64, y + 32); g.stroke(); }
+    g.strokeStyle = '#00000018';
+    for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(0, y + 6 + k * 7); g.bezierCurveTo(70, y + 4 + k * 7, 160, y + 9 + k * 7, w, y + 5 + k * 7); g.stroke(); }
+  }
+}), { repeat: true });
+
+const brickTex = canvasTex(canvas(256, 256, (g, w, h) => {
+  g.fillStyle = '#6f6a60'; g.fillRect(0, 0, w, h);
+  for (let row = 0; row < 8; row++) for (let col = 0; col < 8; col++) {
+    const off = (row % 2) * 16, v = 100 + ((row * 7 + col * 13) % 5) * 7;
+    g.fillStyle = `rgb(${v},${v - 3},${v - 9})`;
+    g.fillRect(col * 32 + off, row * 32, 30, 30);
+  }
+}), { repeat: true });
+
+const paperTex = canvasTex(canvas(256, 256, (g, w, h) => {
+  g.fillStyle = '#ecdfc4'; g.fillRect(0, 0, w, h);
+  for (let x = 0; x < w; x += 64) { g.fillStyle = '#c9b48e55'; g.fillRect(x, 0, 2, h); }
+  for (let i = 0; i < 900; i++) {
+    const x = rand() * w, y = rand() * h;
+    g.fillStyle = `rgba(120,96,60,${0.02 + rand() * 0.05})`;
+    g.fillRect(x, y, 1 + rand() * 2, 1 + rand() * 2);
+  }
+}), { repeat: true });
+
+const rugTex = canvasTex(canvas(256, 256, (g, w, h) => {
+  g.fillStyle = '#7a2a2a'; g.fillRect(0, 0, w, h);
+  g.strokeStyle = '#d6b47a'; g.lineWidth = 8; g.strokeRect(9, 9, w - 18, h - 18);
+  g.strokeStyle = '#c49a58'; g.lineWidth = 2; g.strokeRect(23, 23, w - 46, h - 46);
+  g.fillStyle = '#b98e52';
+  for (let x = 40; x < w - 30; x += 40) for (let y = 40; y < h - 30; y += 40) {
+    g.save(); g.translate(x, y); g.rotate(Math.PI / 4); g.fillRect(-6, -6, 12, 12); g.restore();
+  }
+}), { repeat: false });
+
+const scrollTex = canvasTex(canvas(256, 384, (g, w, h) => {
+  g.fillStyle = '#e8ddc4'; g.fillRect(0, 0, w, h);
+  const grd = g.createLinearGradient(0, 30, 0, h - 30);
+  grd.addColorStop(0, '#b8c4bb'); grd.addColorStop(0.55, '#8fa59a'); grd.addColorStop(1, '#c8c7ae');
+  g.fillStyle = grd;
+  g.beginPath(); g.moveTo(18, h * 0.58);
+  for (let x = 18; x <= w - 18; x += 16) g.lineTo(x, h * 0.55 - Math.abs(Math.sin(x * 0.075)) * 90 - Math.sin(x * 0.21) * 20);
+  g.lineTo(w - 18, h * 0.72); g.lineTo(18, h * 0.72); g.closePath(); g.fill();
+  g.fillStyle = '#4f5f5588';
+  for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(40 + rand() * 180, h * 0.62 - rand() * 60, 5 + rand() * 12, 0, 7); g.fill(); }
+  g.strokeStyle = '#8a7a5e'; g.lineWidth = 12; g.strokeRect(6, 6, w - 12, h - 12);
+}), { repeat: false });
+
+const cropTex = canvasTex(canvas(128, 128, (g, w, h) => {
+  g.fillStyle = '#7e8c4e'; g.fillRect(0, 0, w, h);
+  for (let x = 0; x < w; x += 12) {
+    g.fillStyle = x % 24 ? '#93a85c' : '#6c7c40'; g.fillRect(x, 0, 6, h);
+    g.strokeStyle = '#d8c46a55'; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x + 3, 0); g.lineTo(x + 3, h); g.stroke();
+  }
+  for (let i = 0; i < 160; i++) { g.fillStyle = `rgba(230,214,140,${rand() * 0.4})`; g.fillRect(rand() * w, rand() * h, 1, 3); }
+}), { repeat: true });
+
 // 匾额：一张图集，每格 512×128，右起横书
 export const PLAQUES = ['省亲别墅', '顾恩思义', '大观楼', '潇湘馆', '怡红快绿', '蘅芷清芬', '稻香村', '秋爽斋', '藕香榭', '栊翠庵',
   '凸碧山庄', '凹晶溪馆', '暖香坞', '缀锦楼', '滴翠亭', '沁芳', '红香圃', '蓼汀花溆', '芦雪广', '缀锦阁', '含芳阁', '晓翠堂', '沁芳闸', '曲径通幽', '杏帘在望', '大观园'];
@@ -309,6 +375,8 @@ export const MAT = {
   wood: std({ color: 0x6a4630, roughness: 0.8 }, { snow: true }),
   plaster: std({ color: 0xf2eee6, map: plasterMap, roughness: 0.95 }, { snow: true }),
   mud: std({ color: 0xc49a5e, map: plasterMap, roughness: 1 }, { snow: true }),
+  soil: std({ color: 0x6b5238, map: plasterMap, roughness: 1 }, { snow: true }),
+  road: std({ color: 0xa18a67, map: plasterMap, roughness: 1 }, { snow: true }),
   temple: std({ color: 0xa8543e, map: plasterMap, roughness: 0.95 }, { snow: true }),
   stone: std({ color: 0xdedad2, map: stoneMap, roughness: 0.75 }, { snow: true }),
   stoneGrey: std({ color: 0x8e908c, map: stoneMap, roughness: 0.9 }, { snow: true }),
@@ -331,5 +399,32 @@ export const MAT = {
   lotus: std({ color: 0xffffff, roughness: 0.6, side: THREE.DoubleSide }),
   terrain: std({ vertexColors: true, map: grassMap, roughness: 0.97 }, { snow: true, grass: true }),
   field: std({ vertexColors: true, map: groundMap, roughness: 1, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 }, { snow: true }),
+  // 室内
+  floorWood: std({ color: 0xffffff, map: floorTex, roughness: 0.58 }),
+  floorBrick: std({ color: 0xffffff, map: brickTex, roughness: 0.86 }),
+  paperWall: std({ color: 0xffffff, map: paperTex, roughness: 0.96 }),
+  lacquer: std({ color: 0x72251e, roughness: 0.42 }),
+  lacquerBlack: std({ color: 0x2b211c, roughness: 0.4 }),
+  gold: std({ color: 0xc9a45a, metalness: 0.62, roughness: 0.32 }),
+  brass: std({ color: 0x8b6b3e, metalness: 0.68, roughness: 0.38 }),
+  porcelain: std({ color: 0xe8eef0, roughness: 0.16 }),
+  celadon: std({ color: 0x93b0a2, roughness: 0.25 }),
+  silkRed: std({ color: 0xa83c38, roughness: 0.86 }),
+  silkPink: std({ color: 0xdca4a6, roughness: 0.88 }),
+  silkGreen: std({ color: 0x6f8f78, roughness: 0.88 }),
+  silkBlue: std({ color: 0x637b95, roughness: 0.88 }),
+  silkWhite: std({ color: 0xf0e8da, roughness: 0.9 }),
+  silkGold: std({ color: 0xc7a468, roughness: 0.8 }),
+  bookBlue: std({ color: 0x405c74, roughness: 0.86 }),
+  bookTan: std({ color: 0xb29a6e, roughness: 0.86 }),
+  bookGreen: std({ color: 0x59705a, roughness: 0.86 }),
+  ink: std({ color: 0x1b1815, roughness: 0.4 }),
+  candle: std({ color: 0xf3e6c8, emissive: 0xffb45a, emissiveIntensity: 0.55, roughness: 0.7 }),
+  mirror: std({ color: 0xc9d6d2, metalness: 0.35, roughness: 0.2 }),
+  painting: std({ color: 0xffffff, map: scrollTex, roughness: 0.92 }),
+  rugRed: std({ color: 0xffffff, map: rugTex, roughness: 0.95 }),
+  rugGreen: std({ color: 0x9bb09a, map: rugTex, roughness: 0.95 }),
+  crop: std({ color: 0xffffff, map: cropTex, roughness: 1 }, { snow: true }),
+  person: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78 }),
 };
 MAT.lantern.userData.glow = true;

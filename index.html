@@ -36,6 +36,15 @@
   </section>
 
   <div id="labels" aria-hidden="false"></div>
+  <div id="peopleLabels" aria-label="园中人物"></div>
+
+  <div id="roomBar" class="hidden" aria-live="polite">
+    <span class="rk">室内</span>
+    <strong id="roomName"></strong>
+    <span id="roomOwner" class="ro"></span>
+    <span class="rhint">拖动环顾</span>
+    <button type="button" id="roomExit">出门 · Esc</button>
+  </div>
 
   <aside id="card" class="hidden" aria-live="polite">
     <button type="button" class="x close" aria-label="收起">×</button>
@@ -49,6 +58,20 @@
       <div class="orig" id="capOrig"></div>
       <div class="gloss" id="capGloss"></div>
     </div>
+  </div>
+
+  <button type="button" id="eventPrompt" class="hidden" aria-live="polite">
+    <span class="ep-k">园事</span>
+    <span class="ep-main"><b class="ep-t"></b><small class="ep-s"></small></span>
+    <span class="ep-go">观演</span>
+  </button>
+
+  <div id="eventCtl" class="hidden" aria-live="polite">
+    <span class="ec-k">园事</span>
+    <strong id="ecTitle"></strong>
+    <span id="ecPos"></span>
+    <button type="button" id="ecNext">下一幕</button>
+    <button type="button" id="ecExit">退出</button>
   </div>
 
   <div id="bottom">
@@ -69,6 +92,7 @@
         </div>
         <div class="tools">
           <button type="button" id="btnIndex" title="目录 (T)">目录</button>
+          <button type="button" id="btnEvents" title="园事 · 观看园中旧事">园事</button>
           <button type="button" id="btnSeason" title="时令">春 · 昼</button>
           <button type="button" id="btnMode" title="漫步 / 俯瞰 (G)">漫步</button>
           <button type="button" id="btnMore" class="icon" aria-label="更多" title="更多"><svg viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18.5" cy="12" r="1.3"/></svg></button>
@@ -112,6 +136,15 @@
     <div id="indexList"></div>
   </section>
 
+  <section id="eventsPanel" class="sheet hidden" aria-label="园事">
+    <header>
+      <h2>园事</h2>
+      <span class="evnote">走到事发处、时令相合，按 V 观演；也可在此随时重演</span>
+      <button type="button" class="x" aria-label="关闭">×</button>
+    </header>
+    <div id="eventList"></div>
+  </section>
+
   <section id="poemView" class="hidden" role="dialog" aria-label="诗笺">
     <div class="sheetPaper">
       <button type="button" class="x" aria-label="关闭">×</button>
@@ -126,14 +159,21 @@
       <h3>游园</h3>
       <p>底部是园中八处主要景致，点一处即飞过去；点「诸景」展开全部二十处；右上园图亦可点选。单击园中楼阁或名签，右侧展开此处的原文描写、情节与诗词。情节后的「入此景」会把园子切到当时的季节与时辰：葬花在暮春，海棠社在秋，芦雪庵在雪天，凹晶馆联句在中秋夜。</p>
       <p>「贾政游园」沿第十七回贾政、宝玉试才题对额的路线，一幕一幕走过全园，字幕为原文与白话，可朗读。</p>
+      <p>景点卡片里的「入室细看」可以走进十五处室内：书房、卧房、佛堂、草堂各有陈设。室内拖动环顾，按 Esc 或点「出门」回到园中。</p>
       <table>
         <tr><th>鼠标</th><td>左键拖动环顾 · 右键或 Shift+拖动平移 · 滚轮远近 · 单击景点看故事 · 双击某处飞过去</td></tr>
-        <tr><th>键盘</th><td>W A S D 移动 · Q E 转向 · R F 远近 · Shift 加速 · G 漫步/俯瞰 · 1–8 八处主要景点</td></tr>
+        <tr><th>键盘</th><td>W A S D 移动 · Q E 转向 · R F 远近 · Shift 加速 · G 漫步/俯瞰 · V 观演园事 · 1–8 八处主要景点</td></tr>
         <tr><th>触屏</th><td>单指拖动环顾 · 双指缩放与平移 · 轻点景点 · 双击飞过去</td></tr>
-        <tr><th>通用</th><td>Enter 贾政游园 · 空格 暂停 · ← → 上一幕/下一幕 · T 目录 · H 隐藏界面 · Esc 关闭</td></tr>
+        <tr><th>通用</th><td>Enter 贾政游园 · 空格 暂停 · ← → 上一幕/下一幕 · T 目录 · H 隐藏界面 · Esc 关闭或退出园事</td></tr>
       </table>
       <h3>漫步</h3>
       <p>点「漫步」落到地面，以一人眼高行走：拖动环顾，W A S D 行走，双击某处走过去。再点「俯瞰」回到空中。</p>
+      <h3>人物</h3>
+      <p>园中二十二位人物按各自作息走动：黛玉在潇湘馆读书，宝玉在怡红院、沁芳亭间闲步，丫鬟们洒扫、闲话、顽笑。随时辰与季节，人物会换装、换去处。点击园中人物，或从目录「人物」页，可看其身份与当下所在。</p>
+      <h3>园事</h3>
+      <p>园中散着十桩旧事：共读西厢、黛玉葬花、宝钗扑蝶、晴雯撕扇、湘云醉卧、香菱学诗、海棠诗社、凹晶联句、芦雪联诗、元妃省亲。走到事发处、时令又相合时，下方会出现「园事」提示，按 V 或点提示即可观演；「园事」面板也可随时重演。观演时人物就位、镜头随幕次推移，事毕自动回到原先的时令。</p>
+      <h3>园外</h3>
+      <p>出正门向南是一条土路，通往几户村舍：酒幌人家、柴门小院、菜畦田垄，远处还有草舍与树林。屋脊炊烟随风飘散，雨雪天暂歇。漫步向南出了正门，便可望见。</p>
       <h3>关于</h3>
       <p class="fine">园林布局依第十七回游园路线与贾珍所述水系，参照北京大观园复建格局推定，与原著个别描写难以尽合。原文依程乙本，诗词个别字从通行本并已注明。建筑、山石、花木均为程序生成；地面、山石、灰塑贴图来自 Poly Haven（CC0）。</p>
       <h3>关注作者「谁是专家」</h3>
